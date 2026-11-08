@@ -1,0 +1,11 @@
+{
+  "single_vertex": 1,
+  "empty_graph": 1,
+  "triangle": 3,
+  "even_cycle": 2,
+  "odd_cycle": 3,
+  "k5": 5,
+  "bipartite": 2,
+  "petersen": 3,
+  "disconnected": 3
+}

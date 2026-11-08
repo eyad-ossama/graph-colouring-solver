@@ -1,0 +1,5 @@
+numpy
+networkx
+matplotlib
+pytest
+# M5 adds the GUI toolkit here once chosen (e.g. streamlit). Tkinter ships with Python.

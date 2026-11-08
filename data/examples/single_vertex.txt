@@ -1,0 +1,2 @@
+# one isolated vertex, chi = 1
+vertices: A

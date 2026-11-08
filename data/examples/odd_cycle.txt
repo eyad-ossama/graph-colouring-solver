@@ -1,0 +1,6 @@
+# cycle on 5 vertices (odd), chi = 3
+A B
+B C
+C D
+D E
+E A

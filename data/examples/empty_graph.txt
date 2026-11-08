@@ -1,0 +1,2 @@
+# 5 vertices, no edges, chi = 1
+n=5

@@ -1,0 +1,4 @@
+# triangle K3, chi = 3
+A B
+B C
+C A

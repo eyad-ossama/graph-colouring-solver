@@ -1,0 +1,6 @@
+# triangle + a separate edge + an isolated vertex, chi = 3
+vertices: A B C D E F
+A B
+B C
+C A
+D E

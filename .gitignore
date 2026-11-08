@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+env/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.egg-info/
+# raw experiment dumps can be huge; keep tables/figures, not scratch files
+results/tmp/
