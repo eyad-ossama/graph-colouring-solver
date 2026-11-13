@@ -246,8 +246,9 @@ def test_empty_and_isolated_graphs():
 def test_improve_hook_is_called():
     calls = []
 
-    def improve(ind):
-        calls.append(1)
+    def improve(ind, k):
+        calls.append(k)
+        assert 1 <= k <= 4
         return ind
 
     solve(example("petersen"), GAConfig(seed=1, generations=5), time_limit=10,
