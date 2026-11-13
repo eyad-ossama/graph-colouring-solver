@@ -10,7 +10,7 @@ the GA finds a colouring with 0 conflicts it lowers k to
 A GA failure at k does NOT prove k is impossible (only Backtracking can
 prove that); the result is an UPPER BOUND on the chromatic number.
 
-`run_ga` is the part M4 reuses: pass `improve=` (a function child -> child)
+`run_ga` is the part M4 reuses: pass `improve=` (a function (child, k) -> child)
 to add the local-search step of the Memetic Algorithm without copying code.
 """
 from __future__ import annotations
@@ -29,7 +29,7 @@ def run_ga(graph, k, config, rng, deadline=None, improve=None,
     Returns (best_individual, best_fitness, timed_out).
     best_fitness == 0  <=>  a proper k-colouring was found.
 
-    improve  : optional callable(individual) -> individual, applied to each
+    improve  : optional callable(individual, k) -> individual, applied to each
                child after crossover + mutation (this is the MA hook).
     counters : dict updated in place: "generations", "evaluations".
     history  : list appended with {"gen", "k", "best_conflicts", "avg_conflicts"}.
@@ -69,7 +69,7 @@ def run_ga(graph, k, config, rng, deadline=None, improve=None,
                 c = ops.mutate(graph, c, k, config.mutation_rate,
                                config.mutation, rng)
                 if improve is not None:
-                    c = improve(c)
+                    c = improve(c, k)
                 children.append(c)
         children = children[:size]
         child_fits = [ops.fitness(graph, c) for c in children]
