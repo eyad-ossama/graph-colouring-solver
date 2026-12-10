@@ -72,7 +72,7 @@ class GAConfig:
     mutation_rate: float = 0.02
     selection: str = "tournament"       # "tournament" | "roulette"
     crossover: str = "one_point"        # "one_point" | "uniform"
-    mutation: str = "random"            # "random" | "conflict_directed"
+    mutation: str = "conflict_directed" # "random" | "conflict_directed"
     survivors: str = "generational"     # "generational" | "mu_plus_lambda"
     elitism_count: int = 2
     seed: int = 42
