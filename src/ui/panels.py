@@ -419,6 +419,8 @@ class ResultsView(ttk.Frame):
         self.placeholder.grid_remove()
 
     def _grid_cards(self) -> None:
+        for c in range(3):
+            self.cards_frame.columnconfigure(c, weight=0, uniform="")
         for i, card in enumerate(self.cards):
             card.grid(row=0, column=i, sticky="nsew", padx=3, pady=3)
             self.cards_frame.columnconfigure(i, weight=1, uniform="cards")
