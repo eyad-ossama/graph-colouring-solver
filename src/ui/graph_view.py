@@ -48,7 +48,7 @@ EDGE_GREY = "#8C8C8C"
 NODE_OUTLINE = "#333333"
 MAX_LABELLED_VERTICES = 80      # above this the vertex names are hidden
 MAX_LAYOUT_SPRING = 500         # above this a circular layout is used
-MAX_LEGEND_ENTRIES = 14
+MAX_LEGEND_ENTRIES = 8
 
 
 def colour_for(c: int) -> str:
@@ -85,10 +85,11 @@ def colouring_is_drawable(graph: Graph, colouring) -> bool:
 def compute_layout(graph: Graph, seed: int = 7) -> Layout:
     """Vertex positions (list of (x, y)), reproducible for a given seed.
 
-    Spring (Fruchterman-Reingold) layout via networkx for up to 500 vertices,
-    circular beyond that (a spring layout would be too slow for the GUI).
-    The SAME layout is reused for every algorithm in compare mode, so the
-    three pictures can be compared vertex by vertex.
+    Every connected component is laid out on its own (spring layout up to
+    500 vertices, circular beyond that) and the components are placed side
+    by side in a grid. Isolated vertices (no edges) go on a row below.
+    Laying the whole graph out in one go makes the spring layout push the
+    components far apart, which squeezes each of them into a tiny cluster.
     """
     n = graph.n
     if n == 0:
@@ -98,12 +99,47 @@ def compute_layout(graph: Graph, seed: int = 7) -> Layout:
     g = nx.Graph()
     g.add_nodes_from(range(n))
     g.add_edges_from(graph.edges)
-    if n > MAX_LAYOUT_SPRING:
-        pos = nx.circular_layout(g)
-    else:
-        iterations = 100 if n <= 150 else 50
-        pos = nx.spring_layout(g, seed=seed, iterations=iterations)
-    return [(float(pos[i][0]), float(pos[i][1])) for i in range(n)]
+    comps = [sorted(c) for c in nx.connected_components(g) if len(c) > 1]
+    comps.sort(key=len, reverse=True)
+    isolated = [v for v in range(n) if graph.degree(v) == 0]
+    pos = {}
+    if comps:
+        biggest = len(comps[0])
+        per_row = 1
+        while per_row * per_row < len(comps):
+            per_row += 1
+        gap = 2.6
+        for idx, comp in enumerate(comps):
+            sub = g.subgraph(comp)
+            if len(comp) > MAX_LAYOUT_SPRING:
+                sp = nx.circular_layout(sub)
+            else:
+                iterations = 100 if len(comp) <= 150 else 50
+                sp = nx.spring_layout(sub, seed=seed, iterations=iterations)
+            scale = max(0.4, (len(comp) / biggest) ** 0.5)
+            row, col = divmod(idx, per_row)
+            cx, cy = col * gap, -row * gap
+            for v in comp:
+                pos[v] = (cx + scale * float(sp[v][0]),
+                          cy + scale * float(sp[v][1]))
+    if isolated:
+        per_row = 10
+        if pos:
+            xs = [p[0] for p in pos.values()]
+            ys = [p[1] for p in pos.values()]
+            x_min, x_max = min(xs), max(xs)
+            y_start = min(ys) - 0.35 * ((max(ys) - min(ys)) or 1.0)
+        else:
+            x_min, x_max, y_start = -1.0, 1.0, 0.0
+        for idx, v in enumerate(isolated):
+            row, col = divmod(idx, per_row)
+            in_row = min(per_row, len(isolated) - row * per_row)
+            if in_row == 1:
+                x = (x_min + x_max) / 2
+            else:
+                x = x_min + (x_max - x_min) * col / (in_row - 1)
+            pos[v] = (float(x), y_start - 0.25 * row)
+    return [pos[v] for v in range(n)]
 
 
 # ---------------------------------------------------------------------------
@@ -224,12 +260,9 @@ def _draw_colour_legend(ax, colouring: Sequence[int], has_conflicts: bool):
     if has_conflicts:
         handles.append(Line2D([0], [0], color=CONFLICT_RED, lw=2.5,
                               linestyle="--", label="conflict"))
-    kwargs = dict(handles=handles, fontsize=8, ncol=min(len(handles), 6),
+    kwargs = dict(handles=handles, fontsize=8, ncol=min(len(handles), 3),
                   title="colour: vertices", title_fontsize=8, frameon=False)
-    try:
-        ax.legend(loc="outside lower center", **kwargs)
-    except ValueError:                                  # matplotlib < 3.7
-        ax.legend(loc="lower center", **kwargs)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 0.0), **kwargs)
 
 
 def draw_history(fig: Figure, items: Sequence[Tuple[str, object]]) -> int:
