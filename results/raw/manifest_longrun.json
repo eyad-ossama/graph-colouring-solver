@@ -1,0 +1,50 @@
+{
+  "suite": "longrun",
+  "date": "2026-12-10 23:57:09",
+  "python": "3.14.6",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "default_GAConfig": {
+    "population_size": 100,
+    "generations": 500,
+    "crossover_rate": 0.9,
+    "mutation_rate": 0.02,
+    "selection": "tournament",
+    "crossover": "one_point",
+    "mutation": "conflict_directed",
+    "survivors": "generational",
+    "elitism_count": 2,
+    "seed": 42
+  },
+  "default_MAConfig": {
+    "population_size": 100,
+    "generations": 500,
+    "crossover_rate": 0.9,
+    "mutation_rate": 0.02,
+    "selection": "tournament",
+    "crossover": "one_point",
+    "mutation": "conflict_directed",
+    "survivors": "generational",
+    "elitism_count": 2,
+    "seed": 42,
+    "local_search_rate": 0.2,
+    "local_search_steps": 50
+  },
+  "time_limit": 10.0,
+  "generations": 20000,
+  "instances": [
+    "queen6_6",
+    "gnp_80_0.5"
+  ]
+}
