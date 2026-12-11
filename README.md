@@ -36,8 +36,13 @@ python -m pytest          # run from the repo root
 * Every algorithm exposes: `solve(graph, config, time_limit) -> SolverResult`
   and builds its result with `make_result(...)`, which fills `is_valid` and
   `num_colours` with the validator. A solver must never decide validity itself.
-* Always take a `seed`; always respect `time_limit` (return the best valid
-  colouring so far, `status="timeout"`); never modify the input graph.
+* GA and MA take a `seed` (Backtracking is deterministic and needs none);
+  every solver respects `time_limit` (`status="timeout"`) and never modifies
+  the input graph. On a timeout GA/MA return the best valid colouring found
+  so far; Backtracking returns `colouring=None` and reports
+  `stats["lower_bound"]` (every smaller k was proved impossible).
+* When `colouring is None`, `num_colours == 0`: check `colouring is None`
+  before averaging colour counts.
 * GA and MA failing to colour with `k` colours does NOT prove `k` is
   impossible. Only Backtracking can prove it. Report GA/MA as upper bounds.
 
